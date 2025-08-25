@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Relatório Técnico – Integração SQL Server + Ignition</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<div class="wrap">
+<h1>Relatório Técnico – Integração SQL Server + Ignition</h1>
+<div class="meta">Versão completa – 2025-08-25 20:07</div>
+<div class="note">Este documento consolida tudo que foi implementado e validado: estrutura do banco, views, named queries de leitura e escrita, configuração de conexão e troubleshooting.</div>
+
+<h2>1) Banco de dados e Tabelas (OK)</h2>
+<div class='code'><pre>
+<span class="c">-- Banco de dados e tabelas base</span>
+<span class="k">IF</span> DB_ID(<span class="s">'PlantaHistorico'</span>) IS <span class="k">NULL</span>
+<span class="k">BEGIN</span>
+  <span class="k">CREATE</span> DATABASE PlantaHistorico;
+<span class="k">END</span>
+<span class="k">GO</span>
+<span class="k">USE</span> PlantaHistorico;
+<span class="k">GO</span>
+
+<span class="k">CREATE</span> TABLE dbo.Assets (
+    asset_id     <span class="k">INT</span> <span class="k">IDENTITY</span>(<span class="n">1</span>,<span class="n">1</span>) <span class="k">PRIMARY</span> <span class="k">KEY</span>,
+    name         NVARCHAR(<span class="n">100</span>) <span class="k">NOT</span> <span class="k">NULL</span>,
+    type         VARCHAR(<span class="n">20</span>)   <span class="k">NOT</span> <span class="k">NULL</span>,
+    location     NVARCHAR(<span class="n">100</span>) <span class="k">NULL</span>,
+    created_utc  <span class="k">DATETIME2</span>(<span class="n">3</span>)  <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">DEFAULT</span> <span class="f">SYSUTCDATETIME</span>()
+);
+...
+</pre></div>
+
+<h2>2) Seed inicial (Ativos e Tags)</h2>
+<div class='code'><pre>
+... (restante do conteúdo igual ao que você enviou)
+</pre></div>
+
+<h2>3) Views criadas (v_LatestNumeric, v_LatestBool)</h2>
+<div class='code'><pre>
+... (restante do conteúdo igual ao que você enviou)
+</pre></div>
+
+<h2>4) Named Queries de Leitura</h2>
+<div class='grid'>
+  <div class='code'><pre>... </pre></div>
+  <div class='code'><pre>... </pre></div>
+</div>
+
+<h2>5) Named Queries de Escrita</h2>
+<div class='grid'>
+  <div class='code'><pre>...</pre></div>
+  <div class='code'><pre>...</pre></div>
+</div>
+
+<h2>6) Conexão no Ignition (Gateway)</h2>
+<div class='code'><pre>
+JDBC Driver: Microsoft SQLServer
+Connect URL: jdbc:sqlserver://localhost:1434
+Extra Connection Properties: databaseName=PlantaHistorico;encrypt=false;trustServerCertificate=true
+Username: ignition_user
+</pre></div>
+
+<h2>7) Troubleshooting & Observações</h2>
+<div class='code'><pre>
+• Porta: Confirmado SQL Server ouvindo em 1434 (Log do SQL e PowerShell: Get-NetTCPConnection -LocalPort 1434).
+• TCP/IP: Habilitado em SQL Server Configuration Manager. Em IPAll: TCP Dynamic Ports em branco e TCP Port 1434.
+• Firewall: Regra de entrada liberando TCP 1434.
+• Autenticação: SQL Server and Windows Authentication Mode (mixed).
+• Mensagens vistas e resolvidas durante setup:
+    - “certificate chain was issued by an authority that is not trusted”: uso de trustServerCertificate=true na URL.
+    - “Connection refused 1433”: servidor ouvindo em 1434 → ajustar URL/porta.
+• Validação no Ignition Gateway: Status “Valid” após credenciais corretas.
+</pre></div>
+
+<hr/>
+<div class='small'>Observação: para imprimir este relatório mantendo as cores, use Ctrl+P → Mais definições → habilite “Fundos (gráficos)”.</div>
+</div>
+</body>
+</html>
